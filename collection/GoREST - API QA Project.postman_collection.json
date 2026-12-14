@@ -1,0 +1,3176 @@
+{
+  "info": {
+    "_postman_id": "5df15ad4-7251-48de-af97-5eedec9797a5",
+    "name": "GoREST - API QA Project",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "44948888"
+  },
+  "item": [
+    {
+      "name": "users",
+      "item": [
+        {
+          "name": "users CRUD",
+          "item": [
+            {
+              "name": "list all users",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response is JSON\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response time is below 2 seconds\", function () {\r",
+                      "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains data array\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response).to.have.property(\"data\");\r",
+                      "    pm.expect(response.data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains pagination metadata\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response).to.have.property(\"meta\");\r",
+                      "    pm.expect(response.meta).to.be.an(\"object\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseurl}}/users",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "create a user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"User created successfully\", function () {\r",
+                      "    pm.response.to.have.status(201);\r",
+                      "});\r",
+                      "\r",
+                      "const user = pm.response.json();\r",
+                      "\r",
+                      "pm.test(\"New user has an ID\", function () {\r",
+                      "    pm.expect(user.id).to.be.a(\"string\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.environment.set(\"userid\", user.id);\r",
+                      "\r",
+                      "pm.environment.set(\"testemail\", user.email);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"{{$randomEmail}}\",\r\n  \"status\": \"active\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "get one user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const response = pm.response.json();\r",
+                      "\r",
+                      "pm.test(\"Correct user ID is returned\", function () {\r",
+                      "    pm.expect(response.id).to.eql(\r",
+                      "        pm.environment.get(\"userid\")\r",
+                      "    );\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"User contains required fields\", function () {\r",
+                      "    pm.expect(response).to.have.property(\"name\");\r",
+                      "    pm.expect(response).to.have.property(\"email\");\r",
+                      "    pm.expect(response).to.have.property(\"status\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users/{{userid}}",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{userid}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update user",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"QA updated\",\r\n  \"status\": \"inactive\"\r\n}"
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users/{{userid}}",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{userid}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "trying to overwrite the update",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "If-Match",
+                    "value": "\"3\"",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \" updated\",\r\n  \"status\": \"inactive\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users/{{userid}}",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{userid}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "get the updated user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"QA updated\",\r\n  \"status\": \"inactive\"\r\n}"
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users/{{userid}}",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{userid}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "delete the user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 204 no content\", function () {\r",
+                      "    pm.response.to.have.status(204);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"QA updated\",\r\n  \"status\": \"inactive\"\r\n}"
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users/{{userid}}",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{userid}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "create a user Copy",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"User created successfully\", function () {\r",
+                      "    pm.response.to.have.status(201);\r",
+                      "});\r",
+                      "\r",
+                      "const user = pm.response.json();\r",
+                      "\r",
+                      "pm.test(\"New user has an ID\", function () {\r",
+                      "    pm.expect(user.id).to.be.a(\"string\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.environment.set(\"userid\", user.id);\r",
+                      "\r",
+                      "pm.environment.set(\"testemail\", user.email);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"{{$randomEmail}}\",\r\n  \"status\": \"active\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Users Negative Tests",
+          "item": [
+            {
+              "name": "missing name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"422 Unprocessable Entity\", function () {\r",
+                      "    pm.response.to.have.status(422);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"\",\r\n  \"email\": \"q.training.unique@example.com\"\r\n\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "missing email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"422 Unprocessable Entity\", function () {\r",
+                      "    pm.response.to.have.status(422);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"QA Training User\",\r\n  \"email\": \"\"\r\n \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invalid email format",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"$%&\",\r\n  \"email\": \"q.training.unique@example.com\",\r\n  \"status\": \"active\"\r\n}"
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "with only space in name field",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"422 Unprocessable Entity\", function () {\r",
+                      "    pm.response.to.have.status(422);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"  \",\r\n  \"email\": \"qqaa.training.unique@example.com\",\r\n  \"status\": \"active\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invalid status",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"422 Unprocessable Entity\", function () {\r",
+                      "    pm.response.to.have.status(422);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"$%&\",\r\n  \"email\": \"qqaaa.training.unique@example.com\",\r\n  \"status\": \"activeee\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseurl}}/users",
+                  "host": [
+                    "{{baseurl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "posts",
+      "item": [
+        {
+          "name": "get all posts in first page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/posts?page[count]=true",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "page[count]",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get all posts in second page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/posts?page[size]=4&page[after]=eyJ2IjoiMjAyNi0wMy0zMFQwNTozNTowMFoiLCJpZCI6IjAxOWQzZDNjLWZiYTAtN2UzZi05MGRlLWMzNjE4NDljNTVhYyIsInEiOiJlN2I1MTJiYTExNThjMTkzIn0",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "page[size]",
+                  "value": "4"
+                },
+                {
+                  "key": "page[after]",
+                  "value": "eyJ2IjoiMjAyNi0wMy0zMFQwNTozNTowMFoiLCJpZCI6IjAxOWQzZDNjLWZiYTAtN2UzZi05MGRlLWMzNjE4NDljNTVhYyIsInEiOiJlN2I1MTJiYTExNThjMTkzIn0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get all posts in third page anouther try to show the last one row",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/posts?page[size]=5&page[after]=eyJ2IjoiMjAyNi0wMy0yMlQwNDo0MzowMFoiLCJpZCI6IjAxOWQxM2RhLTgwMjAtNzQ5OC04MTFkLTczODM4ZjkxYzI1YyIsInEiOiJlN2I1MTJiYTExNThjMTkzIn0",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "page[size]",
+                  "value": "5"
+                },
+                {
+                  "key": "page[after]",
+                  "value": "eyJ2IjoiMjAyNi0wMy0yMlQwNDo0MzowMFoiLCJpZCI6IjAxOWQxM2RhLTgwMjAtNzQ5OC04MTFkLTczODM4ZjkxYzI1YyIsInEiOiJlN2I1MTJiYTExNThjMTkzIn0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get posts filterd by status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response has a data array\", () => { pm.expect(json).to.have.property(\"data\"); pm.expect(json.data).to.be.an(\"array\"); });",
+                  "pm.test(\"Every post has status published\", () => { json.data.forEach(p => pm.expect(p.status, `post ${p.id}`).to.eql(\"published\")); });",
+                  "pm.test(\"No draft posts leaked\", () => { const drafts = json.data.filter(p => p.status === \"draft\"); pm.expect(drafts, \"draft ids: \" + drafts.map(d => d.id).join(\",\")).to.have.lengthOf(0); });",
+                  "pm.test(\"Published posts have published_at set\", () => { json.data.forEach(p => pm.expect(p.published_at, `post ${p.id}`).to.not.be.null); });",
+                  "pm.test(\"Only published statuses present\", () => { const s = [...new Set(json.data.map(p => p.status))]; pm.expect(s.every(x => x === \"published\")).to.be.true; });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/posts?filter[status]=published",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "filter[status]",
+                  "value": "published"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get posts filterd by user id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"My First API QA Test\",\r\n  \"body\": \"Testing relationships and API workflows.\",\r\n  \"status\": \"draft\"\r\n}"
+            },
+            "url": {
+              "raw": "{{baseurl}}/posts?filter[user_id]={{userid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "filter[user_id]",
+                  "value": "{{userid}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create post for a specefic user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const post = pm.response.json();\r",
+                  "\r",
+                  "pm.environment.set(\"postid\", post.id);\r",
+                  "\r",
+                  "pm.test(\"Post created successfully\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Post belongs to correct user\", function () {\r",
+                  "    pm.expect(post.user_id).to.eql(\r",
+                  "        pm.environment.get(\"userid\")\r",
+                  "    );\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"{{$randomCatchPhrase}}\",\r\n  \"body\": \"{{$randomLoremParagraph}}\",\r\n  \"status\": \"draft\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/posts",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get the created post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//to test the response body i have to set in \"post\" for each value i created a variable in env so i can compare it here with the retrieved value\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/posts/{{postid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Idempotency-Key  test Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();\r",
+                  "\r",
+                  "pm.test('Status code is 201 Created or 200 OK', function () {\r",
+                  "    pm.expect(pm.response.code, 'status code').to.be.oneOf([200, 201]);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test('Response contains an id', function () {\r",
+                  "    const id = json.id || (json.data && json.data.id);\r",
+                  "    pm.expect(id, 'id').to.exist;\r",
+                  "});\r",
+                  "\r",
+                  "const id = json.id || (json.data && json.data.id);\r",
+                  "if (id) {\r",
+                  "    pm.environment.set('idempotencyid', id);\r",
+                  "}\r",
+                  "\r",
+                  "pm.test('idempotencyid variable is saved', function () {\r",
+                  "    pm.expect(pm.environment.get('idempotencyid')).to.eql(String(id));\r",
+                  "});\r",
+                  "\r",
+                  "pm.test('Response time is under 2000ms', function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const userId = pm.environment.get(\"userid\");\r",
+                  "if (!userId) {\r",
+                  "  throw new Error(\"Missing 'userid' in active environment.\");\r",
+                  "}\r",
+                  "\r",
+                  "const method = pm.request.method;\r",
+                  "const urlPath = pm.request.url.getPath();\r",
+                  "const rawBody = pm.request.body && pm.request.body.raw ? pm.request.body.raw : \"\";\r",
+                  "\r",
+                  "// Generate a fresh UUID per new request execution while keeping it tied to user + endpoint\r",
+                  "const uuid = pm.variables.replaceIn(\"{{$randomUUID}}\");\r",
+                  "const idemKey = `idem-u${userId}-${method}-${urlPath}-${uuid}`;\r",
+                  "\r",
+                  "pm.environment.set(\"idempotencyKey\", idemKey);     "
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"Idempotency Test\",\r\n  \"body\": \"Testing duplicate request protection\",\r\n  \"status\": \"draft\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/posts",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Idempotency-Key  test with the same data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created or 200 OK', function () {\r",
+                  "    pm.expect(pm.response.code, 'status code').to.be.oneOf([200, 201]);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyid}}",
+                "type": "text"
+              },
+              {
+                "key": "",
+                "value": "",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"Idempotency Test\",\r\n  \"body\": \"Testing duplicate request protection\",\r\n  \"status\": \"draft\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/posts",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Idempotency-Key  test with different data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Unprocessable Entity 422\", function () {\r",
+                  "    pm.response.to.have.status(422);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"Different Post\",\r\n  \"body\": \"Different content\",\r\n  \"status\": \"draft\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/posts",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ETag and if match the last update test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "If-Match",
+                "value": "\"1\"",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"etag Test\",\r\n  \"body\": \"Testing duplicate request protection\",\r\n  \"status\": \"draft\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/posts/{{postid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ETag and if match is not the last update test",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "If-Match",
+                "value": "\"1\"",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"etag Test\",\r\n  \"body\": \"Testing duplicate request protection\",\r\n  \"status\": \"draft\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/posts/{{postid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "comments",
+      "item": [
+        {
+          "name": "create comments for a post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "",
+                  "pm.test(\"Response body matches the data sent\", () => {",
+                  "  pm.expect(res.body).to.eql(sent.body);",
+                  "  pm.expect(res.post_id).to.eql(sent.post_id);",
+                  "  pm.expect(res.user_id).to.eql(sent.user_id);",
+                  "});",
+                  "",
+                  "pm.test(\"Server generated fields are present\", () => {",
+                  "  pm.expect(res).to.have.property(\"id\").that.is.a(\"string\").and.not.empty;",
+                  "  pm.expect(res).to.have.property(\"created_at\");",
+                  "  pm.expect(res).to.have.property(\"updated_at\");",
+                  "});",
+                  "",
+                  "if (res.id) pm.environment.set(\"commentid\", res.id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n            \"body\": \"tvrrrrrr showwwwww.\",\r\n            \"post_id\": \"{{postid}}\",\r\n            \"user_id\": \"{{userid}}\"\r\n        }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/comments",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get all comments on all posts for a specefic user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseurl}}/comments?filter[user_id]={{userid}}&include=post",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "filter[user_id]",
+                  "value": "{{userid}}"
+                },
+                {
+                  "key": "include",
+                  "value": "post"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TRYING SEARCH CASES",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "//search only available for insensitive and incomplete words not for spaces or compinations",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/comments?filter[user_id]={{userid}}&include=post&search=SHOWWW",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "filter[user_id]",
+                  "value": "{{userid}}"
+                },
+                {
+                  "key": "include",
+                  "value": "post"
+                },
+                {
+                  "key": "search",
+                  "value": "SHOWWW"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "tasks",
+      "item": [
+        {
+          "name": "get the first page of tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/tasks",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create tasks for user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const clean = (v) => (typeof v === \"string\" ? v.replace(/\\s+/g, \" \").trim() : v);",
+                  "",
+                  "const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "",
+                  "pm.test(\"Response body matches the data sent\", () => {",
+                  "  pm.expect(clean(res.user_id)).to.eql(clean(sent.user_id));",
+                  "  pm.expect(clean(res.title)).to.eql(clean(sent.title));",
+                  "  pm.expect(clean(res.description)).to.eql(clean(sent.description));",
+                  "  pm.expect(clean(res.status)).to.eql(clean(sent.status));",
+                  "  pm.expect(clean(res.priority)).to.eql(clean(sent.priority));",
+                  "  pm.expect(clean(res.due_on)).to.eql(clean(sent.due_on));",
+                  "});",
+                  "",
+                  "pm.test(\"Server generated fields are present\", () => {",
+                  "  pm.expect(res).to.have.property(\"id\").that.is.a(\"string\").and.not.empty;",
+                  "  pm.expect(res).to.have.property(\"created_at\");",
+                  "  pm.expect(res).to.have.property(\"updated_at\");",
+                  "});",
+                  "",
+                  "if (res.id) pm.environment.set(\"taskid\", res.id);",
+                  "",
+                  "pm.test(\"taskid variable is saved\", () => {",
+                  "  pm.expect(pm.environment.get(\"taskid\")).to.eql(res.id);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \" jj\",\r\n  \"description\": \"\",\r\n  \"status\": \"in_progress\",\r\n  \"priority\": \"medium\",\r\n  \"due_on\": \"2027-01-15\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/tasks",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update the task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));\r",
+                  "const res = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\r",
+                  "\r",
+                  "pm.test(\"Response body matches the data sent\", () => {\r",
+                  "  pm.expect(res.user_id).to.eql(sent.user_id);\r",
+                  "  pm.expect(res.title).to.eql(sent.title);\r",
+                  "  pm.expect(res.description).to.eql(sent.description);\r",
+                  "  pm.expect(res.status).to.eql(sent.status);\r",
+                  "  pm.expect(res.priority).to.eql(sent.priority);\r",
+                  "  pm.expect(res.due_on).to.eql(sent.due_on);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "If-Match",
+                "value": "\"1\"",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"poppppppp\",\r\n  \"description\": \"poppppppp\",\r\n  \"status\": \"done\",\r\n  \"priority\": \"medium\",\r\n  \"due_on\": \"2027-01-15\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/tasks/{{taskid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update the task Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));\r",
+                  "const res = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\r",
+                  "\r",
+                  "pm.test(\"Response body matches the data sent\", () => {\r",
+                  "  pm.expect(res.user_id).to.eql(sent.user_id);\r",
+                  "  pm.expect(res.title).to.eql(sent.title);\r",
+                  "  pm.expect(res.description).to.eql(sent.description);\r",
+                  "  pm.expect(res.status).to.eql(sent.status);\r",
+                  "  pm.expect(res.priority).to.eql(sent.priority);\r",
+                  "  pm.expect(res.due_on).to.eql(sent.due_on);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "If-Match",
+                "value": "\"2\"",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"poppppppp\",\r\n  \"description\": \"poppppppp\",\r\n  \"status\": \"done\",\r\n  \"priority\": \"medium\",\r\n  \"due_on\": \"2027-01-15\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/tasks/{{taskid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get the updated task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/tasks/{{taskid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete the task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"204 No Content\", function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/tasks/{{taskid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get the deleted task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"404 Not Found\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/tasks/{{taskid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pagination cases",
+      "item": [
+        {
+          "name": "page size=0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/users?page[size]=0",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page[size]",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "page size =101",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/users?page[size]=101",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page[size]",
+                  "value": "101"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "page size =3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/users?page[size]=3",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page[size]",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "next cursor testing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();\r",
+                  "\r",
+                  "if (response.meta.has_more) {\r",
+                  "    pm.expect(response.meta.next_cursor).to.be.a(\"string\");\r",
+                  "} else {\r",
+                  "    pm.expect(response.meta.next_cursor).to.be.null;\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/users?page[after]=eyJ2IjoiMjAyNi0xMi0wNFQyMTozNToyOS4zNDg2NFoiLCJpZCI6IjAxYTI0MmZiLWQyNDUtN2JhNy1hYmYwLWE0ZjA5ODUxZjViNyIsInEiOiJhMWM4YmRlYjg5MzM2ZDlmIn0",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page[after]",
+                  "value": "eyJ2IjoiMjAyNi0xMi0wNFQyMTozNToyOS4zNDg2NFoiLCJpZCI6IjAxYTI0MmZiLWQyNDUtN2JhNy1hYmYwLWE0ZjA5ODUxZjViNyIsInEiOiJhMWM4YmRlYjg5MzM2ZDlmIn0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "filter by status active",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response has a data array\", () => { pm.expect(json).to.have.property(\"data\"); pm.expect(json.data).to.be.an(\"array\"); });",
+                  "pm.test(\"Every user has status active\", () => { json.data.forEach(u => pm.expect(u.status, `user ${u.id}`).to.eql(\"active\")); });",
+                  "pm.test(\"No inactive users leaked\", () => { const others = json.data.filter(u => u.status !== \"active\"); pm.expect(others, \"non-active ids: \" + others.map(u => u.id).join(\",\")).to.have.lengthOf(0); });",
+                  "pm.test(\"Only active status present\", () => { const s = [...new Set(json.data.map(u => u.status))]; pm.expect(s.every(x => x === \"active\")).to.be.true; });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/users?filter[status]=active",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "filter[status]",
+                  "value": "active"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "search and fields test",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/users?search=Bes&fields[users]=name,email",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Bes"
+                },
+                {
+                  "key": "fields[users]",
+                  "value": "name,email"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "sort test",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/users?sort=name&fields[users]=name",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "name"
+                },
+                {
+                  "key": "fields[users]",
+                  "value": "name"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication and authorization",
+      "item": [
+        {
+          "name": "Test without authentication",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "  {\r\n           \r\n            \"email\": \"zezoo.verma@example.com\",\r\n          \r\n            \"name\": \"zezoo Verma\"\r\n           \r\n        }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/users",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Test invalid authentication",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token111111111111111111111111111111111111111111",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "  {\r\n           \r\n            \"email\": \"zezoo.verma@example.com\",\r\n          \r\n            \"name\": \"zezoo Verma\"\r\n           \r\n        }"
+            },
+            "url": {
+              "raw": "{{baseurl}}/users",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "try to write with readonlytoken",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{readonlytoken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "  {\r\n           \r\n            \"email\": \"zezoo.verma@example.com\",\r\n          \r\n            \"name\": \"zezoo Verma\"\r\n           \r\n        }"
+            },
+            "url": {
+              "raw": "{{baseurl}}/users",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create post with writeuseronlytoken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {\r",
+                  "    pm.response.to.have.status(403);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{createuseronlytoken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n  \"title\": \"gotohelliiiiiiiiiiiii\",\r\n  \"body\": \"loveooooo.\",\r\n  \"status\": \"draft\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/posts",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ecommerce",
+      "item": [
+        {
+          "name": "get categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/categories",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseurl}}/products",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create product with insufficient stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response contains a product id', function () {",
+                  "  const id = json.id || (json.data && json.data.id);",
+                  "  pm.expect(id, 'product id').to.exist;",
+                  "});",
+                  "",
+                  "const productId = json.id || (json.data && json.data.id);",
+                  "if (productId) {",
+                  "  pm.environment.set('lowstockproductid', productId);",
+                  "}",
+                  "",
+                  "pm.test('lowstockproductid variable is saved', function () {",
+                  "  pm.expect(pm.environment.get('lowstockproductid')).to.eql(String(productId));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"category_id\": \"019b7711-9680-7f6c-be55-ea4c29662220\",\r\n  \"sku\": \"SKU-{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}\",\r\n  \"name\":\"{{$randomFullName}}\",\r\n  \"price_minor\":100 ,\r\n  \"stock\":3,\r\n   \"currency\": \"USD\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/products",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create cart fr one user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response contains a cart id', function () {",
+                  "  const id = json.id || (json.data && json.data.id);",
+                  "  pm.expect(id, 'cart id').to.exist;",
+                  "});",
+                  "",
+                  "const cartId = json.id || (json.data && json.data.id);",
+                  "if (cartId) {",
+                  "  pm.environment.set('cartid', cartId);",
+                  "}",
+                  "",
+                  "pm.test('cartid variable is saved', function () {",
+                  "  pm.expect(pm.environment.get('cartid')).to.eql(String(cartId));",
+                  "});",
+                  "",
+                  "pm.test('Response time is under 2000ms', function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n \r\n   \"currency\": \"USD\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/carts",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "carts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add item to cart with insufficient stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 ,you required quantity more than the existed stock\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "const lowStockCartItemId = json.id || (json.data && json.data.id);",
+                  "if (lowStockCartItemId) {",
+                  "  pm.environment.set('lowstockcartitemid', lowStockCartItemId);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n     \"cart_id\": \"{{cartid}}\",\r\n  \"product_id\": \"{{lowstockproductid}}\",\r\n  \"quantity\": 10\r\n}\r\n//this is bug cuz this product there is only 3 in stock and when i added 10 of it in the cart it is allowed while it should not",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/cart-items",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "cart-items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "place an order Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"422 Unprocessable Entity out of stock\", function () {\r",
+                  "    pm.response.to.have.status(422);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \r\n  \"cart_id\": \"{{cartid}}\"\r\n\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add item to cart with another currency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "  pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n     \"cart_id\": \"{{cartid}}\",\r\n  \"product_id\": \"01a247f2-0929-7037-966e-d2b65555d0f4\",\r\n  \"quantity\": 3\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/cart-items",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "cart-items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete item to cart with insufficient stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 204 no content\", function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/cart-items/{{lowstockcartitemid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "cart-items",
+                "{{lowstockcartitemid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete insufficient stock product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 204 no content\", function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/products/{{lowstockproductid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "products",
+                "{{lowstockproductid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const id = (json.data && json.data.id) || json.id || (json.product && json.product.id);",
+                  "if (id) {",
+                  "    pm.environment.set(\"productid\", id);",
+                  "    console.log(\"productid saved:\", id);",
+                  "} else {",
+                  "    console.warn(\"Product id not found in response\", json);",
+                  "}",
+                  "const createdProduct = json.data || json.product || json;",
+                  "if (createdProduct && createdProduct.stock !== undefined) {",
+                  "    pm.environment.set(\"initialstock\", createdProduct.stock);",
+                  "    console.log(\"initialstock saved:\", createdProduct.stock);",
+                  "} else {",
+                  "    console.warn(\"Product stock not found in response\", json);",
+                  "}",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"category_id\": \"019b7711-9680-7f6c-be55-ea4c29662220\",\r\n  \"sku\": \"SKU-{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}\",\r\n  \"name\": \"boksssss\",\r\n  \"price_minor\":100 ,\r\n  \"stock\":30,\r\n   \"currency\": \"USD\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/products",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add item to cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "const cartItemId = json.id || (json.data && json.data.id);",
+                  "",
+                  "pm.test('Response contains a cart item id', function () {",
+                  "  pm.expect(cartItemId, 'cart item id').to.exist;",
+                  "});",
+                  "",
+                  "if (cartItemId) {",
+                  "  pm.environment.set('cartitemid', cartItemId);",
+                  "}",
+                  "",
+                  "pm.test('cartitemid variable is saved', function () {",
+                  "  pm.expect(pm.environment.get('cartitemid')).to.eql(String(cartItemId));",
+                  "});",
+                  "",
+                  "pm.test('Response time is under 2000ms', function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n     \"cart_id\": \"{{cartid}}\",\r\n  \"product_id\": \"{{productid}}\",\r\n  \"quantity\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/cart-items",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "cart-items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update quantity of item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Quantity in response matches the quantity sent in request\", function () {",
+                  "    const sent = JSON.parse(pm.request.body.raw).quantity;",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.quantity).to.eql(sent);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \r\n \r\n \"quantity\": 10\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/cart-items/{{cartitemid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "cart-items",
+                "{{cartitemid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update with invalid quantity of item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {\r",
+                  "    pm.response.to.have.status(422);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \r\n \r\n \"quantity\": 0\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/cart-items/{{cartitemid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "cart-items",
+                "{{cartitemid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "place an order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "const order = pm.response.json();\r",
+                  "\r",
+                  "pm.environment.set(\"orderId\", order.id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \r\n  \"cart_id\": \"{{cartid}}\"\r\n\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update order status cancel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"status\":\"cancelled\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders/{{orderId}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "test if the stock returned after cancel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "const initial = Number(pm.environment.get('initialstock'));",
+                  "pm.test('Stock returned after cancellation equals initial created stock', function(){",
+                  "    pm.expect(body.stock).to.eql(initial);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseurl}}/products/{{productid}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "products",
+                "{{productid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create cart fr one user Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();\r",
+                  "\r",
+                  "pm.test('Status code is 201 Created', function () {\r",
+                  "  pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test('Response contains a cart id', function () {\r",
+                  "  const id = json.id || (json.data && json.data.id);\r",
+                  "  pm.expect(id, 'cart id').to.exist;\r",
+                  "});\r",
+                  "\r",
+                  "const cartId = json.id || (json.data && json.data.id);\r",
+                  "if (cartId) {\r",
+                  "  pm.environment.set('cartid', cartId);\r",
+                  "}\r",
+                  "\r",
+                  "pm.test('cartid variable is saved', function () {\r",
+                  "  pm.expect(pm.environment.get('cartid')).to.eql(String(cartId));\r",
+                  "});\r",
+                  "\r",
+                  "pm.test('Response time is under 2000ms', function () {\r",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"user_id\": \"{{userid}}\",\r\n \r\n   \"currency\": \"USD\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/carts",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "carts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add item to cart Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "const cartItemId = json.id || (json.data && json.data.id);",
+                  "",
+                  "pm.test('Response contains a cart item id', function () {",
+                  "  pm.expect(cartItemId, 'cart item id').to.exist;",
+                  "});",
+                  "",
+                  "if (cartItemId) {",
+                  "  pm.environment.set('cartitemid', cartItemId);",
+                  "}",
+                  "",
+                  "pm.test('cartitemid variable is saved', function () {",
+                  "  pm.expect(pm.environment.get('cartitemid')).to.eql(String(cartItemId));",
+                  "});",
+                  "",
+                  "pm.test('Response time is under 2000ms', function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n     \"cart_id\": \"{{cartid}}\",\r\n  \"product_id\": \"{{productid}}\",\r\n  \"quantity\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/cart-items",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "cart-items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "place an order Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "const order = pm.response.json();\r",
+                  "\r",
+                  "pm.environment.set(\"orderId\", order.id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \r\n  \"cart_id\": \"{{cartid}}\"\r\n\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update order status paid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"status\":\"paid\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders/{{orderId}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update order status fulfilled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"status\":\"fulfilled\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders/{{orderId}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update order with repeated   status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {\r",
+                  "    pm.response.to.have.status(422);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"status\":\"fulfilled\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders/{{orderId}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update order with reversed   status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {\r",
+                  "    pm.response.to.have.status(422);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"status\":\"paid\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders/{{orderId}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update order with refunded   status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"status\":\"refunded\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseurl}}/orders/{{orderId}}",
+              "host": [
+                "{{baseurl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}
