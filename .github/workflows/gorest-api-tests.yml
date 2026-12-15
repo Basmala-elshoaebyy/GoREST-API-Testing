@@ -22,7 +22,7 @@ jobs:
       - name: Prepare secure Postman environment
         env:
           GOREST_TOKEN: ${{ secrets.TOKEN }}
-          GOREST_READONLY_TOKEN: ${{ secrets.GOREST_READONLYTOKEN }}
+          GOREST_READONLY_TOKEN: ${{ secrets.READONLYTOKEN }}
           GOREST_CREATE_USER_ONLY_TOKEN: ${{ secrets.CREATEUSERONLYTOKEN }}
           GOREST_LOW_LIMIT_TOKEN: ${{ secrets.LOWLIMITTOKENN }}
         run: |
