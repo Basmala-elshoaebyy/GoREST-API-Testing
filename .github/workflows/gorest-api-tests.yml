@@ -69,7 +69,7 @@ jobs:
         with:
           command: >-
             collection run "collection/GoREST - API QA Project.postman_collection.json"
-            --environment "${{ runner.temp }}/gorest-environment.json"
+            --environment ${{ runner.temp }}/gorest-environment.json
             --reporters cli,html,junit
             --reporter-html-export reports/GoREST-CI-Report.html
             --reporter-junit-export reports/GoREST-CI-Results.xml
