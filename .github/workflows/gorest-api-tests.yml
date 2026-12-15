@@ -21,10 +21,10 @@ jobs:
 
       - name: Prepare secure Postman environment
         env:
-          GOREST_TOKEN: ${{ secrets.GOREST_TOKEN }}
-          GOREST_READONLY_TOKEN: ${{ secrets.GOREST_READONLY_TOKEN }}
-          GOREST_CREATE_USER_ONLY_TOKEN: ${{ secrets.GOREST_CREATE_USER_ONLY_TOKEN }}
-          GOREST_LOW_LIMIT_TOKEN: ${{ secrets.GOREST_LOW_LIMIT_TOKEN }}
+          GOREST_TOKEN: ${{ secrets.TOKEN }}
+          GOREST_READONLY_TOKEN: ${{ secrets.GOREST_READONLYTOKEN }}
+          GOREST_CREATE_USER_ONLY_TOKEN: ${{ secrets.CREATEUSERONLYTOKEN }}
+          GOREST_LOW_LIMIT_TOKEN: ${{ secrets.LOWLIMITTOKENN }}
         run: |
           node <<'NODE'
           const fs = require('fs');
