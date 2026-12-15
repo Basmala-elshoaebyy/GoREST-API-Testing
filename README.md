@@ -19,7 +19,11 @@ The project covers functional and negative testing, API behavior investigation, 
 - JavaScript (Postman test scripts)
 - JSON
 - Git and GitHub
-
+## Some observations that is not documented 
+- Idempotency-Key: Repeating a request returned 201 Created; duplicate-resource behavior needed verification.
+- Insufficient stock: Adding an item when stock was insufficient returned 201 Created; the business-rule behavior needed further verification.
+- 415 Unsupported Media Type: Some update-user and invalid-email test attempts returned 415, which we treated as request configuration/content-type issues rather than confirmed API defects.
+- 
 ## Testing Scope
 
 ### 1. Functional Testing
