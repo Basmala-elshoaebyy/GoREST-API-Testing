@@ -68,7 +68,7 @@ jobs:
         uses: postmanlabs/postman-cli-action@v1
         with:
           command: >-
-            collection run "collection/GoREST - API QA Project.postman_collection.json"
+            collection run collection/GoREST-API-QA-Project.postman_collection.json
             --environment ${{ runner.temp }}/gorest-environment.json
             --reporters cli,html,junit
             --reporter-html-export reports/GoREST-CI-Report.html
