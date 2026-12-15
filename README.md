@@ -18,7 +18,7 @@ The project covers functional and negative testing, API behavior investigation, 
 - Postman CLI
 - JavaScript (Postman test scripts)
 - JSON
-- Git and GitHub
+- Git , GitHub and GitHub Actions
 ## Some observations that is not documented 
 - Idempotency-Key: Repeating a request returned 201 Created; duplicate-resource behavior needed verification.
 - Insufficient stock: Adding an item when stock was insufficient returned 201 Created; the business-rule behavior needed further verification.
@@ -130,19 +130,6 @@ Automation activities included:
 The project includes executed test scenarios, assertions, and documented observations.
 
 Observed behavior and documentation gaps are distinguished from confirmed defects. No bug is reported simply because behavior is unexpected or insufficiently documented.
-
-## Repository Structure
-
-```text
-GoREST-API-Testing/
-│
-├── collections/
-├── environments/
-├── reports/
-├── test-cases/
-├── .gitignore
-└── README.md
-```
 
 ## Running the Collection
 
