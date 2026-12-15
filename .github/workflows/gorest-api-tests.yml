@@ -18,6 +18,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Verify collection file
+        run: |
+          echo "Current directory:"
+          pwd
+          echo "Repository files:"
+          ls -la
+          echo "Collection directory:"
+          ls -la collection/
+          echo "Checking exact collection path:"
+          test -f "collection/GoREST-API-QA-Project.postman_collection.json"
 
       - name: Prepare secure Postman environment
         env:
