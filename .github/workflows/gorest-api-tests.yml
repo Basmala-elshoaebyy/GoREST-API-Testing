@@ -1,0 +1,85 @@
+
+name: GoREST API Tests
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: Run GoREST Functional Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare secure Postman environment
+        env:
+          GOREST_TOKEN: ${{ secrets.GOREST_TOKEN }}
+          GOREST_READONLY_TOKEN: ${{ secrets.GOREST_READONLY_TOKEN }}
+          GOREST_CREATE_USER_ONLY_TOKEN: ${{ secrets.GOREST_CREATE_USER_ONLY_TOKEN }}
+          GOREST_LOW_LIMIT_TOKEN: ${{ secrets.GOREST_LOW_LIMIT_TOKEN }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+
+          const source = 'enviroment/envgorest.postman_environment.json';
+          const environment = JSON.parse(fs.readFileSync(source, 'utf8'));
+
+          const replacements = {
+            token: process.env.GOREST_TOKEN,
+            readonlytoken: process.env.GOREST_READONLY_TOKEN,
+            createuseronlytoken: process.env.GOREST_CREATE_USER_ONLY_TOKEN,
+            lowlimittoken: process.env.GOREST_LOW_LIMIT_TOKEN
+          };
+
+          for (const [key, value] of Object.entries(replacements)) {
+            if (!value) {
+              throw new Error(`Missing GitHub Secret for ${key}`);
+            }
+
+            const variable = environment.values.find(item => item.key === key);
+
+            if (!variable) {
+              throw new Error(`Environment variable not found: ${key}`);
+            }
+
+            variable.value = value;
+            variable.type = 'secret';
+          }
+
+          const output = path.join(
+            process.env.RUNNER_TEMP,
+            'gorest-environment.json'
+          );
+
+          fs.writeFileSync(output, JSON.stringify(environment, null, 2));
+          console.log('Secure Postman environment prepared.');
+          NODE
+
+      - name: Run GoREST collection
+        uses: postmanlabs/postman-cli-action@v1
+        with:
+          command: >-
+            collection run "collection/GoREST - API QA Project.postman_collection.json"
+            --environment "${{ runner.temp }}/gorest-environment.json"
+            --reporters cli,html,junit
+            --reporter-html-export reports/GoREST-CI-Report.html
+            --reporter-junit-export reports/GoREST-CI-Results.xml
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoREST-API-Test-Reports
+          path: |
+            reports/GoREST-CI-Report.html
+            reports/GoREST-CI-Results.xml
+          if-no-files-found: warn
